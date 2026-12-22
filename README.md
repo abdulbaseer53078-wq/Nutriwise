@@ -1,4 +1,4 @@
-# Nutriwise
+# Kinesis
 
 Personal nutrition tracking app for healthy adults (18+). It does not diagnose or recommend medical treatment.
 

@@ -13,7 +13,7 @@ import 'screens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    runApp(NutriwiseApp(diary: await _openDiary(), client: http.Client()));
+    runApp(KinesisApp(diary: await _openDiary(), client: http.Client()));
   } catch (error) {
     // The file is left untouched so that nothing is lost.
     debugPrint('Could not open the diary: ${error.runtimeType}');
@@ -45,15 +45,15 @@ Future<Diary> _openDiary() async {
   return Diary.open(file.path, key);
 }
 
-class NutriwiseApp extends StatelessWidget {
-  const NutriwiseApp({super.key, required this.diary, required this.client});
+class KinesisApp extends StatelessWidget {
+  const KinesisApp({super.key, required this.diary, required this.client});
 
   final Diary diary;
   final http.Client client;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Nutriwise',
+    title: 'Kinesis',
     home: DiaryScreen(diary: diary, client: client),
   );
 }

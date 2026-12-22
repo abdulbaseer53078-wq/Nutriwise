@@ -1,16 +1,18 @@
+name: kinesis
+
 services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: nutriwise
-      POSTGRES_PASSWORD: nutriwise_dev # local development only
-      POSTGRES_DB: nutriwise
+      POSTGRES_USER: kinesis
+      POSTGRES_PASSWORD: kinesis_dev # local development only
+      POSTGRES_DB: kinesis
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "nutriwise", "-d", "nutriwise"]
+      test: ["CMD", "pg_isready", "-U", "kinesis", "-d", "kinesis"]
       interval: 2s
       retries: 30
 

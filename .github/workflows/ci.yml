@@ -13,13 +13,13 @@ jobs:
       db:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: nutriwise
-          POSTGRES_PASSWORD: nutriwise_dev
-          POSTGRES_DB: nutriwise
+          POSTGRES_USER: kinesis
+          POSTGRES_PASSWORD: kinesis_dev
+          POSTGRES_DB: kinesis
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U nutriwise" --health-interval 2s --health-retries 30
+          --health-cmd "pg_isready -U kinesis" --health-interval 2s --health-retries 30
     defaults:
       run:
         working-directory: backend

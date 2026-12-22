@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:nutriwise/diary.dart';
-import 'package:nutriwise/main.dart';
-import 'package:nutriwise/nutrition.dart';
+import 'package:kinesis/diary.dart';
+import 'package:kinesis/main.dart';
+import 'package:kinesis/nutrition.dart';
 
 const key = '0000000000000000000000000000000000000000000000000000000000000001';
 
@@ -15,7 +15,7 @@ void main() {
   late String path;
 
   setUp(() {
-    directory = Directory.systemTemp.createTempSync('nutriwise');
+    directory = Directory.systemTemp.createTempSync('kinesis');
     path = '${directory.path}/diary.db';
   });
   tearDown(() => directory.deleteSync(recursive: true));
@@ -56,7 +56,7 @@ void main() {
         200,
       ),
     );
-    await tester.pumpWidget(NutriwiseApp(diary: diary, client: client));
+    await tester.pumpWidget(KinesisApp(diary: diary, client: client));
 
     await tester.tap(find.text('Add food'));
     await tester.pumpAndSettle();
@@ -80,7 +80,7 @@ void main() {
     final diary = Diary.open(path, key);
     addTearDown(diary.close);
     final client = MockClient((_) async => http.Response('', 500));
-    await tester.pumpWidget(NutriwiseApp(diary: diary, client: client));
+    await tester.pumpWidget(KinesisApp(diary: diary, client: client));
 
     await tester.tap(find.byTooltip('Quick entry'));
     await tester.pumpAndSettle();

@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app import db, foods
 
-app = FastAPI(title="Nutriwise API")
+app = FastAPI(title="Kinesis API")
 app.include_router(foods.router)
 
 
