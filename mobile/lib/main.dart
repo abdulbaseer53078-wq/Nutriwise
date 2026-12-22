@@ -1,84 +1,59 @@
-import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
-// 10.0.2.2 is the host machine as seen from the Android emulator. Override with
-// --dart-define=API_URL=http://... for the iOS simulator or a physical device.
-const apiUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://10.0.2.2:8000',
-);
+import 'diary.dart';
+import 'screens.dart';
 
-void main() => runApp(NutriwiseApp(client: http.Client()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    runApp(NutriwiseApp(diary: await _openDiary(), client: http.Client()));
+  } catch (error) {
+    // The file is left untouched so that nothing is lost.
+    debugPrint('Could not open the diary: ${error.runtimeType}');
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(child: Text('Could not open your food diary.')),
+        ),
+      ),
+    );
+  }
+}
+
+Future<Diary> _openDiary() async {
+  final directory = await getApplicationSupportDirectory();
+  final file = File(p.join(directory.path, 'diary.db'));
+  const storage = FlutterSecureStorage();
+  var key = await storage.read(key: 'diary_key');
+  if (key == null) {
+    // Never replace the key of an existing diary.
+    if (file.existsSync()) throw StateError('Diary key is missing');
+    final random = Random.secure();
+    key = List.generate(
+      32,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    await storage.write(key: 'diary_key', value: key);
+  }
+  return Diary.open(file.path, key);
+}
 
 class NutriwiseApp extends StatelessWidget {
-  const NutriwiseApp({super.key, required this.client});
+  const NutriwiseApp({super.key, required this.diary, required this.client});
 
+  final Diary diary;
   final http.Client client;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Nutriwise',
-    home: HealthScreen(client: client),
-  );
-}
-
-class HealthScreen extends StatefulWidget {
-  const HealthScreen({super.key, required this.client});
-
-  final http.Client client;
-
-  @override
-  State<HealthScreen> createState() => _HealthScreenState();
-}
-
-class _HealthScreenState extends State<HealthScreen> {
-  late Future<bool> _healthy = _check();
-
-  Future<bool> _check() async {
-    try {
-      final response = await widget.client
-          .get(Uri.parse('$apiUrl/api/v1/health'))
-          .timeout(const Duration(seconds: 5));
-      return response.statusCode == 200 &&
-          (jsonDecode(response.body) as Map)['status'] == 'ok';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Nutriwise')),
-    body: Center(
-      child: FutureBuilder<bool>(
-        future: _healthy,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const CircularProgressIndicator(
-              semanticsLabel: 'Checking server',
-            );
-          }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                snapshot.data == true
-                    ? 'Server connected'
-                    : 'Cannot reach server',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => setState(() {
-                  _healthy = _check();
-                }),
-                child: const Text('Retry'),
-              ),
-            ],
-          );
-        },
-      ),
-    ),
+    home: DiaryScreen(diary: diary, client: client),
   );
 }

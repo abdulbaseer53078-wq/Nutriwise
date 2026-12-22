@@ -5,9 +5,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import db
+from app import db, foods
 
 app = FastAPI(title="Nutriwise API")
+app.include_router(foods.router)
 
 
 @app.get("/api/v1/health", responses={503: {"description": "Database unreachable"}})

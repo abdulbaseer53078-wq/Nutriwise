@@ -2,12 +2,11 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from app.db import engine
+from app.db import engine, metadata
 
 fileConfig(context.config.config_file_name)
 
-# Set to the models' MetaData once the first table exists.
-target_metadata = None
+target_metadata = metadata
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=target_metadata)
