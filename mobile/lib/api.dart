@@ -25,6 +25,10 @@ Future<List<Food>> searchFoods(http.Client client, String query) async {
   final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
   return [
     for (final item in body['items'] as List)
-      (name: item['name'] as String, per100g: toNutrients(item['per_100g'])),
+      (
+        name: item['name'] as String,
+        per100g: toNutrients(item['per_100g'])
+          ..removeWhere((key, _) => !nutrientKeys.contains(key)),
+      ),
   ];
 }

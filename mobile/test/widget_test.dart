@@ -33,7 +33,9 @@ void main() {
 
   test('diary is encrypted and needs the right key', () {
     Diary.open(path, key)
-      ..add(DateTime(2026, 1, 2), 'Secret lunch', 100, {'energy_kcal': 1})
+      ..add(DateTime(2026, 1, 2), 'Secret lunch', 100, {
+        'energy_kcal': 1,
+      }, origin: EntryOrigin.food)
       ..close();
 
     final bytes = String.fromCharCodes(File(path).readAsBytesSync());
@@ -72,7 +74,9 @@ void main() {
     expect(find.text('200 g · 260 kcal'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Delete Rice, cooked'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
     expect(find.text('Nothing logged today'), findsOneWidget);
   });
 
